@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mô phỏng kiểm tra - Kỹ thuật nano</title>
+<style>
+body{font-family:Arial,"Microsoft JhengHei",sans-serif;background:#f3f5f8;margin:0;color:#1d2733}
+.w{max-width:820px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px #0002}
+h1{font-size:20px;margin:0 0 4px}label{display:block;margin:10px 0 4px;font-weight:bold;font-size:14px}
+input[type=text],input[type=number]{width:100%;box-sizing:border-box;padding:9px;border:1px solid #bbb;border-radius:6px;font-size:15px}
+.row{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}.row label{font-weight:normal;display:flex;gap:6px;align-items:center;margin:0}
+button{background:#1f4e78;color:#fff;border:0;padding:11px 20px;border-radius:6px;font-size:15px;cursor:pointer;margin-top:14px}
+button.s{background:#6b7785}.hint{font-size:13px;color:#667}
+.q{font-size:16px;line-height:1.6;margin-bottom:8px}.num{color:#1f4e78;font-weight:bold}
+.opt{display:block;padding:8px 10px;border:1px solid #ddd;border-radius:6px;margin:6px 0;cursor:pointer;line-height:1.5}
+.opt:hover{background:#eef3f8}.opt input{margin-right:8px}
+.ok{background:#d9f2df;border-color:#4caf50}.bad{background:#fbdcdc;border-color:#e57373}
+.res{font-size:20px;font-weight:bold;color:#1f4e78}.bar{position:sticky;top:0;background:#1f4e78;color:#fff;padding:8px 14px;border-radius:0 0 8px 8px;margin-bottom:10px;font-size:14px}
+</style><style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.w{padding:12px;overflow-wrap:anywhere}
+.card{padding:14px}
+input[type=text],input[type=number]{font-size:16px;min-height:44px}
+button{min-height:44px;font-size:16px;touch-action:manipulation}
+.opt{min-height:44px;display:flex;align-items:flex-start;gap:8px;padding:11px}
+.opt input,.row input{flex-shrink:0;width:20px;height:20px;margin:2px 0;accent-color:#1f4e78}
+.row{gap:12px}
+.row label{min-height:32px}
+#nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#nav button{margin-top:0}
+.bar{z-index:2}
+@media(max-width:480px){.row{flex-direction:column;align-items:flex-start}#nav button{flex:1 1 auto}.w{padding:8px}}
+</style></head><body><div class="w">
+<div id="setup" class="card" style="display:none">
+<h1>📝 Mô phỏng kiểm tra - Kỹ thuật nano</h1><div class="hint">Ngân hàng: <span id="tot"></span> câu</div>
+<label>Chọn câu muốn luyện (vd: 1-10, hoặc 1-10,15,20-25)</label>
+<input type="text" id="range" value="1-60">
+<label>Số câu muốn làm (để trống = tất cả câu đã chọn)</label>
+<input type="number" id="cnt" min="1" placeholder="Tất cả">
+<div class="row">
+<label><input type="checkbox" id="rq"> Đảo thứ tự câu hỏi</label>
+<label><input type="checkbox" id="ro"> Đảo thứ tự đáp án</label>
+<label><input type="checkbox" id="im"> Hiện đúng/sai ngay khi chọn</label></div>
+<button onclick="start()">Bắt đầu làm bài</button> <span id="err" style="color:#c00;margin-left:10px"></span>
+</div>
+<div id="quiz" style="display:none"><div class="bar" id="bar"></div><div id="prog" style="height:6px;background:#d5dce4;border-radius:3px;margin-bottom:10px"><div id="pf" style="height:6px;background:#1f4e78;border-radius:3px;width:0"></div></div>
+<div id="list"></div>
+<div class="card" id="nav"><button class="s" id="bp" onclick="go(-1)">← Câu trước</button> <button id="bn" onclick="go(1)">Câu tiếp →</button> <button class="s" onclick="restartPractice()">Làm lại</button></div>
+<div id="result"></div></div>
+</div>
+<script>
+const BANK=[{"n": 1, "q": "下列何者最適合概括奈米量測的主要內容？", "o": ["以光學顯微鏡為主，進行微米級結構與物性的定位與檢測", "包括奈米級幾何輪廓與物性之精密定位與檢測", "僅針對原子級力場做理論模擬，不涉及實際量測", "專指在生物體內進行的分子影像技術"], "a": 2}, {"n": 2, "q": "原子力顯微技術在奈米檢測中之所以重要，主要是因為它結合了哪一項量測特性？", "o": ["利用電子束繞射進行晶體結構分析", "利用螢光染劑提升影像對比度", "利用壓電材料定位與雷射反射量測實現高精度力場感測", "利用超音波反射量測內部缺陷"], "a": 3}, {"n": 3, "q": "單一分子檢測在研究分子特性時，有何個別分辨上的優點？", "o": ["能只觀察分子整體平均行為，忽略個別差異", "能在不使用任何儀器的情況下直接觀察分子", "能探討各個單一分子間之同異性", "只能研究固體分子，無法研究溶液中的分子"], "a": 3}, {"n": 4, "q": "在應用面上，單一分子檢測技術的發展有助於哪一類研究？", "o": ["僅限於一般物理學理論推導", "只適用於大型天文觀測與宇宙探測", "多僅用於傳統機械工程實驗", "一般化學反應機制、臨床分析與環境分析等領域"], "a": 4}, {"n": 5, "q": "掃瞄探針顯微術（SPM）在技術發展方向上的一項重要趨勢是什麼？", "o": ["逐步簡化功能，回到只有基本成像能力", "朝更高解析系統發展", "完全改以肉眼觀察方式取代成像系統", "不再關注解析度，而專注於外觀設計"], "a": 2}, {"n": 6, "q": "下列哪一項最能說明液相法在奈米材料量產上的一項重要特徵？", "o": ["產品的種類與變化性多，且較容易量產", "產品種類較少但品質穩定", "只能少量製備，難以放大製程", "僅適用於單一金屬系統的合成"], "a": 1}, {"n": 7, "q": "在常見的液相法中，下列哪一種方法被明確歸類為物理法？", "o": ["沉澱法", "模板合成技術", "微乳化技術", "濕式珠磨法"], "a": 4}, {"n": 8, "q": "微乳化技術與模板合成技術在奈米材料製備中的主要角色是什麼？", "o": ["取代所有化學反應步驟", "提供奈米級的合成環境", "只負責後處理與乾燥步驟", "專門用來清除反應中的雜質"], "a": 2}, {"n": 9, "q": "濕式珠磨法主要依靠哪一類作用來達到粒子分散的效果？", "o": ["溫度梯度與熱擴散", "電場力與磁場力", "研磨介質碰撞產生的碰撞力與分散液產生的剪切力", "化學沉澱與再結晶作用"], "a": 3}, {"n": 10, "q": "關於造成粒子分散的力量來源，下列哪一項描述最貼近文中內容？", "o": ["主要來自單一方向的壓縮力", "只與研磨介質的旋轉有關", "包含壓縮力、不同運動狀態下的剪切力與碰撞力等多種作用", "完全由分散劑的化學作用提供"], "a": 3}, {"n": 11, "q": "影響濕式珠磨法所得粉體粒徑與分散性的變因，下列哪一項組合較符合？", "o": ["研磨介質數目與大小，以及溶媒、分散劑與粉體的選用", "反應溫度、壓力與電場強度", "容器材質、攪拌槳形狀與氣體流量", "金屬離子價數、氧化還原電位與 pH 值"], "a": 1}, {"n": 12, "q": "沉澱法在製備粉體時的一項主要優點是什麼？", "o": ["表設備成本低但操作極為複雜", "可完全避免粒子凝聚現象", "反應條件嚴格，適合精密控制", "方法簡單，操作上較容易"], "a": 4}, {"n": 13, "q": "在多成份系的共沉澱反應中，沉澱法在組成控制上不易的原因，何者較恰當？", "o": ["各成份完全沉澱的條件不同且局部濃度可能不均", "無法加入任何沉澱劑，只能自然沉降", "只適用於單一成份，無法進行多成份反應", "反應過程中不會形成任何沉澱，難以分離"], "a": 1}, {"n": 14, "q": "關於溶膠 (sol) 與凝膠 (gel) 的敘述，下列何者正確？", "o": ["溶膠是固態膠體顆粒在溶劑全部去除後形成的固體", "溶膠是粒徑約為 1~100 nm 的固態膠體顆粒均勻分散於溶劑中", "凝膠是將溶膠完全乾燥後形成的高熔點晶體", "凝膠是完全流動性的液體膠體系統"], "a": 2}, {"n": 15, "q": "溶膠依凝膠狀態的不同，可分為哪兩種類型？", "o": ["金屬溶膠與非金屬溶膠", "氧化物溶膠與氫氧化物溶膠", "膠體溶膠與高分子溶膠", "水熱溶膠與溶熱溶膠"], "a": 3}, {"n": 16, "q": "以溶凝膠法製備奈米粉體時，主要反應步驟為何？", "o": ["氧化與還原兩步驟", "溶解與析出兩步驟", "水解與聚縮合兩步驟", "沉澱與結晶兩步驟"], "a": 3}, {"n": 17, "q": "在溶凝膠法中，哪些因素會影響水解與聚縮合反應速率，進而控制溶膠粒子的大小及微結構？", "o": ["起始原料種類與濃度、溶劑、觸媒、pH 值、溫度及化學添加", "僅溫度與壓力", "只與起始原料濃度與溫度有關", "只取決於燒結時間與升溫速率"], "a": 1}, {"n": 18, "q": "下列何者最能概括溶凝膠法製備陶瓷材料的優點？", "o": ["可在極高溫下燒結，得到高空隙率的多孔陶瓷", "產品純度高、化學組成均勻，且能在較低溫度燒結出低空隙率且晶粒完整的多晶陶瓷", "成本低，且幾乎不產生任何收縮", "只適用於製備粗顆粒粉體，晶粒不易長大"], "a": 2}, {"n": 19, "q": "關於溶凝膠法的主要缺點，下列何者正確？", "o": ["原料成本高，製備過程收縮率大，且可能留下微孔隙和碳殘餘", "原料成本低，但粉體純度偏低且含有大量金屬雜質", "燒結溫度過低，導致晶粒無法形成", "不會產生任何微孔隙，但會產生大量氧化物夾雜物"], "a": 1}, {"n": 20, "q": "溶凝膠法中，聚縮合步驟主要包含哪些反應機構？", "o": ["還原與氧化", "溶解與結晶", "沉澱與溶解", "脫水與脫醇"], "a": 4}, {"n": 21, "q": "在廣義的溶凝膠法中，使用金屬鹽類為起始原料時，加入有機酸(如檸檬酸、聚丙烯酸)的主要作用為何？", "o": ["與金屬鹽錯合形成凝膠前驅體", "單純作為 pH 緩衝劑，不參與結構形成", "降低燒結溫度但不影響晶相", "只作為物理填充劑以增加孔隙"], "a": 1}, {"n": 22, "q": "微區域電子繞射分析 (Nano-Beam Diffraction, NBD) 的主要目的為何？", "o": ["測量樣品表面的粗糙度與形貌高低差", "分析特定奈米區域的晶格常數、晶格類型與晶體取向", "提高 SEM 成像對比度，使表面影像更清晰", "只用來判斷樣品的化學成分比例"], "a": 2}, {"n": 23, "q": "關於水熱法與溶熱法的比較，下列何者為正確敘述？", "o": ["水熱法與溶熱法皆必須在真空條件下進行", "水熱法通常以水為溶劑，溶熱法則以有機溶劑為主", "溶熱法一定得到氧化物，而水熱法一定得到金屬單質", "兩者都不能在高於溶劑正常沸點的條件下反應"], "a": 2}, {"n": 24, "q": "關於水熱合成反應，下列哪一選項最能正確描述其特性與影響因素？", "o": ["主要是一種還原和氧化的程序，僅受壓力及時間影響", "主要是一種溶解、析出的程序，包含水解和脫水兩步驟，受溫度、壓力、反應物濃度、時間、pH 值及添加劑影響", "只在常溫常壓下進行，且只與反應物濃度有關", "不涉及水解或脫水，純粹為物理沉澱過程"], "a": 2}, {"n": 25, "q": "輻射法、光化學法及聲波化學法在合成奈米粒子時，其共同的功能是什麼？", "o": ["提供低能量以減緩奈米粒子的成長", "直接作為保護劑以穩定奈米粒子表面", "只用來調整溶液的酸鹼值", "提供高能量以促使奈米粒子形成"], "a": 4}, {"n": 26, "q": "輻射法、光化學法及聲波化學法所合成的奈米粒子通常需要添加保護劑，主要原因為何？", "o": ["控制粒徑並避免粉體凝聚", "提高反應溫度以加速成核", "改變金屬離子的氧化態", "提升溶劑的揮發速率"], "a": 1}, {"n": 27, "q": "雷射剝削法相較於一般輻射還原法的主要特色是什麼？", "o": ["在真空中汽化靶材並於氣相中形成穩定原子團簇", "必須加入大量保護劑才能避免粒子沉澱", "只能在水溶液中操作，無法在氣相進行", "以連續波雷射為主，不使用脈衝式雷射"], "a": 1}, {"n": 28, "q": "關於雷射剝削法的優點，下列哪一項敘述較為正確？", "o": ["能在高壓環境下進行以避免氧化", "不會產生凝聚或沉澱且不需額外保護劑", "必須添加界面活性劑以形成逆微胞", "生成粒子尺寸不受雷射波長與溶劑影響"], "a": 2}, {"n": 29, "q": "化學還原法製備金屬奈米粉體時，保護劑在不同晶面覆蓋程度不同，可能造成什麼結果？", "o": ["促成具有特殊形態的奈米粒子生成", "完全抑制晶核形成，導致無法成粒", "使所有晶面生長速度相同，產生完全球形粒子", "使反應只在溶液表面進行，不會在體相中發生"], "a": 1}, {"n": 30, "q": "電化學法與一般電鍍在原理上的關係，下列何者最恰當？", "o": ["基本原理相同，但加入保護劑以防止形成鍍層", "完全不同，電化學法不涉及電子轉移", "電鍍是電化學法的一種模板合成技術", "電化學法只利用陽極溶解，不需要陰極反應"], "a": 1}, {"n": 31, "q": "在電化學法中，調整電流密度對奈米粒子粒徑有何影響？", "o": ["電流密度愈高，所得粒徑愈大", "電流密度只影響形狀，與粒徑無關", "電流密度愈低，粒徑變化愈劇烈", "電流密度愈高，所得粒徑愈小"], "a": 4}, {"n": 32, "q": "熱裂解法製造奈米粒子時，金屬有機前驅物與保護劑的角色分別為何？", "o": ["前驅物提供金屬來源，高溫裂解；保護劑用來控制粒徑", "前驅物作為保護劑，高溫裂解則產生金屬離子", "保護劑提供金屬來源，前驅物只調整溶劑極性", "兩者都只用來調整溶液黏度，與粒徑無關"], "a": 1}, {"n": 33, "q": "溶劑萃取還原法被稱為兩相 (two-phase) 法，其程序設計的特點是什麼？", "o": ["同時在單一水相中完成萃取與還原", "僅需還原步驟，不涉及相轉移", "結合萃取(相轉移)與還原兩步驟", "只利用氣相與固相之間的轉移，不使用溶劑"], "a": 3}, {"n": 34, "q": "逆微胞溶液被歸類為哪一種微乳化系統？", "o": ["水在油中的微乳化 (water-in-oil microemulsion)", "油在水中的微乳化 (oil-in-water microemulsion)", "氣體在液體中的微乳化 (gas-in-liquid microemulsion)", "固體在液體中的微乳化 (solid-in-liquid microemulsion)"], "a": 1}, {"n": 35, "q": "逆微胞溶液在穩定性與外觀上的特性為何？", "o": ["僅靠機械攪拌維持短暫穩定，混濁不透明", "熱力學上穩定且澄清透明、具等方位性", "熱力學上不穩定但動力學上極穩定，呈乳白色", "需要持續超音波輔助才能避免相分離"], "a": 2}, {"n": 36, "q": "模板合成技術的核心概念是什麼？", "o": ["利用具特定奈米結構的模板來導引奈米材料的形態", "直接在溶液中自發成核，不需任何結構導引", "只靠改變溫度與壓力控制粒子大小，無須模板", "用強酸蝕刻金屬表面形成任意孔洞"], "a": 1}, {"n": 37, "q": "以微乳化技術製備奈米粒子的方式，下列哪一項不屬於文中所提的三種方法之一？", "o": ["先形成含各反應物的獨立微乳化液，再混合使反應發生", "將第二反應物直接加入含第一反應物的微乳化液中", "以光源或熱源施於微乳化液，啟動粒子生成反應", "先高溫煅燒固體粉末後再分散進微乳化液中"], "a": 4}, {"n": 38, "q": "使用模板製備奈米結構材料時，為避免孔洞阻塞需要注意哪一項因素？", "o": ["控制生成物在孔洞內的沉積速度", "提高模板表面的粗糙度以增加附著力", "將模板完全溶解以增加反應速度", "改變模板形狀使孔洞逐漸縮小"], "a": 1}, {"n": 39, "q": "關於微熱壓成型在金屬微形元件製造上的應用，下列敘述何者最適當？", "o": ["金屬本身就具有良好熱塑流變性，所以不需改變其晶粒結構即可進行微熱壓成型", "只要將金屬加熱到熔點以上，就能獲得超塑性而適用於微熱壓成型", "藉由將金屬晶粒細化到奈米等級，使其產生明顯超塑性，因而能進行微熱壓成型", "必須在金屬中加入高分子塑料，才有可能利用微熱壓成型技術成形"], "a": 3}, {"n": 40, "q": "微射出成型在處理陶瓷材料時，主要是利用哪一種方式達成成型目的？", "o": ["直接利用陶瓷本身優良的熱塑流變性進行射出", "先將陶瓷晶粒細化到奈米級，使其產生超塑性後再射出", "在陶瓷中加入具有熱塑性的高分子塑料，使整體具備可射出的特性", "將陶瓷加熱至高溫熔融狀態，再以高壓直接注入模具"], "a": 3}, {"n": 41, "q": "壓印顯影技術在製作基板圖案時，其核心概念最接近下列哪一種傳統方式？", "o": ["利用高能束流逐點掃描蝕刻", "仿照圖章在表面壓印出圖案", "以化學溶液全面浸蝕產生隨機紋理", "像噴墨印表機一樣逐點噴出圖案"], "a": 2}, {"n": 42, "q": "相較於機械式畫針測量，利用干涉量測技術的主要用途為何？", "o": ["只適用於測量材料硬度而非表面粗糙度", "用於表面粗糙度與波形的測量，屬於激光量測技術的一種", "僅能量測奈米探針的彈性常數，無法觀察表面形貌", "主要用來調整壓電陶瓷管的位移，與表面分析無關"], "a": 2}, {"n": 43, "q": "原子力顯微鏡在奈米結構製造上的角色，下列何者敘述較為貼切？", "o": ["只適用於金屬樣品，無法作用在其他材料上", "依賴熱飄移與遲滯現象來提升成像解析度", "利用探針針尖與樣品表面的電化學反應，可主動改變表面狀態", "只能被動成像，完全無法改變樣品表面狀態"], "a": 3}, {"n": 44, "q": "奈米操控術在操作時必須克服壓電陶瓷管的哪些特性，才能達成精準操縱？", "o": ["脆性破壞、導電性不足與磁滯效應", "潛變、遲滯以及熱飄移對位置控制的影響", "高溫熔融、氧化反應以及晶界腐蝕", "機械共振、聲波干擾以及電磁輻射"], "a": 2}, {"n": 45, "q": "從巨觀角度來看，奈米操控所強調的探針功能主要是什麼？", "o": ["以巨觀探針移動甚至排排列原子", "以高能粒子束蝕刻晶圓", "利用光學透鏡放大原子影像", "透過化學蝕刻大面積去除材料"], "a": 1}, {"n": 46, "q": "奈米級微探針在奈米工程系統中扮演何種結構性角色？", "o": ["僅作為固定支架，與量測與製造功能無關", "是許多奈米級量測、儲存及製造設備的關鍵組成元件", "只用於資料儲存，不適合用於奈米加工", "只由單一實心針體構成，沒有其他次結構"], "a": 2}, {"n": 47, "q": "在使用掃描式隧道顯微鏡操縱氙原子時，氙原子之所以能隨針尖移動的主要原因為何？", "o": ["針尖產生的重力明顯大於其他力，使氙原子被吸引", "環境熱對流將氙原子不斷吹向針尖方向", "針尖產生強磁場，迫使帶電的氙原子貼附其上", "針尖與氙原子之間形成凡得瓦力與化學鍵，使其吸附於針尖"], "a": 4}, {"n": 48, "q": "關於利用 STM 進行單原子操縱，下列哪一項最能概括其主要操作內容？", "o": ["只提供表面成像功能，無法改變原子位置", "包括單原子的移動、提取與放置等動作", "僅能進行大面積薄膜的沉積，無法做到原子級操作", "只用來量測表面導電度，與原子排列調控無關"], "a": 2}, {"n": 49, "q": "為何在奈米尺度的半導體製造中，光學顯微鏡只能做較粗略的檢查？", "o": ["因為光學顯微鏡的放大倍率不足以觀察任何微米以下結構", "因為光學顯微鏡受光波長限制，解析度極限約 200 ∼ 300奈米，無法清楚量測數十奈米等關鍵尺寸", "因為光學顯微鏡只能觀察電子特性，無法觀察幾何形狀", "因為光學顯微鏡無法更換物鏡，所以不能調整解析度"], "a": 2}, {"n": 50, "q": "將材料檢測訊號分為光子與電子兩大類，下列哪一項對這種分類的意義有較恰當的解釋？", "o": ["表示光子與電子無法在同一種檢測技術中同時出現", "表示所有檢測技術只會用到光子，電子僅存在於元件本身而非訊號", "表示聲子與離子才是檢測技術的主流訊號，光子與電子僅為輔助", "表示檢測技術可依照使用的入射粒子或接收的訊號，區分為以光子或以電子為主的兩大類"], "a": 4}, {"n": 51, "q": "半導體材料分析已可視為一獨立專業，以下哪一項最適切地說明這種「分工模式」的意涵？", "o": ["所有晶圓製造廠都必須自行完成從設計到材料分析的全部流程", "專精於材料檢測的公司與專精於晶圓製造的代工廠分工合作，各自發展專業能力", "材料分析只在學術機構進行，與產業實際生產分離", "未來製程愈複雜，材料分析工作會逐漸縮減並併回製造部門"], "a": 2}, {"n": 52, "q": "以下哪一項最能說明為何半導體材料分析在晶圓製造中被視為「如同人需要看醫生」？", "o": ["因為材料分析可以提前預測市場需求，協助調整產能", "因為材料分析透過各種檢測技術找出晶圓內部問題位置與成因，協助排除問題", "因為材料分析主要負責設計新的電路結構，而非處理既有製程問題", "因為材料分析只需抽樣少量晶圓，就能完全取代製程控制"], "a": 2}, {"n": 53, "q": "在掃描式電子顯微鏡中，入射的一次電子束主要會產生哪些可用來成像或分析的訊號？", "o": ["只產生二次電子與可見光訊號", "只產生背向散射電子與透射電子", "二次電子、背向散射電子、特徵 X 射線與光等多種訊號", "僅產生特徵 X 射線，無其他粒子或光的訊號"], "a": 3}, {"n": 54, "q": "掃描式電子顯微鏡相較於穿透式電子顯微鏡，在操作環境條件上的一項主要差異是什麼？", "o": ["SEM 必須在超高真空且極低溫下操作，條件比 TEM 嚴苛", "SEM 可在高或低真空、濕條件及寬範圍溫度下觀測，條件較寬鬆", "SEM 只能在常溫常壓下使用，無法調整環境條件", "SEM 必須在樣品完全脫水且冷凍的情況下才能成像"], "a": 2}, {"n": 55, "q": "下列哪一項最恰當地描述 TEM 與 SEM 在樣品需求上的差異？", "o": ["TEM 樣品只需有導電鍍膜，而 SEM 樣品必須削薄至 100 奈米以下", "TEM 與 SEM 都必須將樣品削薄至 100 奈米以下", "SEM 與 TEM 樣品都可以是任何厚度的塊材，不需額外處理", "SEM 樣品通常不需特別處理，而 TEM 樣品需削薄至 100 奈米以下供電子穿透"], "a": 4}, {"n": 56, "q": "關於 SEM 的空間解析度，下列何者為正確敘述？", "o": ["受光學衍射極限限制，無法優於 200 nm", "取決於電子點大小，而電子點大小與電子波長及電子光學系統相關", "只與加速電壓有關，與電子光學系統無關", "完全由感光耦合元件類型決定"], "a": 2}, {"n": 57, "q": "關於 SEM 與 TEM 的成像特性，下列何者最恰當？", "o": ["SEM 擅長表面形貌成像，而 TEM 可觀察剖面與關鍵位置的內部結構", "SEM 主要觀察內部結構，TEM 只能觀察表面形貌", "SEM 與 TEM 都只適合觀察薄膜表面，不適用於塊狀材料", "TEM 只能取得繞射圖案，無法形成影像"], "a": 1}, {"n": 58, "q": "為何 TEM 一般能達到比 SEM 更高的解析度？", "o": ["TEM 使用的電子束能量較低，因此散射較少", "TEM 的螢光幕解析度比 SEM 的偵測器高", "TEM 電子束能量較高、波長較短，且電子穿透試片產生較強訊號", "TEM 不需要透鏡，因此不會有像差問題"], "a": 3}, {"n": 59, "q": "FIB 技術在 TEM 試片製備上的主要貢獻為何？", "o": ["使樣品能在不削薄的情況下直接透射電子", "利用高能離子束精確切出極薄且極小的試片，顯著提升製備速度", "只用於在 SEM 中鍍膜，與 TEM 試片製備無關", "僅用來量測試片厚度，無切割功能"], "a": 2}, {"n": 60, "q": "關於 SEM 與 TEM 的電子束產生與能量，下列敘述何者較為正確？", "o": ["SEM 的電子束一般 0.2–40 keV，TEM 則使用約 200 keV 的高能電子束", "SEM 與 TEM 都只使用鎢絲陰極熱發射，能量範圍皆為 0.2–40 keV", "SEM 的電子能量高於 TEM，以獲得更短波長", "TEM 與 SEM 都不需要加速電壓即可形成電子束"], "a": 1}];
+document.getElementById('tot').textContent=BANK.length;
+let cur=[],done=false;
+function parse(s){const set=[];s.split(/[,;\s]+/).filter(Boolean).forEach(p=>{
+ const m=p.match(/^(\d+)(?:-(\d+))?$/);if(!m)throw p;let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];
+ for(let i=a;i<=b;i++)if(i>=1&&i<=BANK.length&&!set.includes(i))set.push(i);});return set;}
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function start(){
+ let ids;try{ids=parse(document.getElementById('range').value)}catch(e){err('Sai định dạng: '+e);return}
+ if(!ids.length){err('Không có câu nào hợp lệ (1-'+BANK.length+')');return}
+ err('');if(document.getElementById('rq').checked)shuf(ids);
+ const c=parseInt(document.getElementById('cnt').value);if(c>0)ids=ids.slice(0,c);
+ const ro=document.getElementById('ro').checked;
+ cur=ids.map(i=>{const q=BANK[i-1];let idx=[0,1,2,3];if(ro)shuf(idx);return{n:q.n,q:q.q,idx,ans:q.a-1,pick:-1,o:q.o}});
+ done=false;pos=0;document.getElementById('setup').style.display='none';document.getElementById('quiz').style.display='block';
+ document.getElementById('result').innerHTML='';document.getElementById('nav').style.display='';render();window.scrollTo(0,0);}
+function err(m){document.getElementById('err').textContent=m}
+let pos=0;
+function render(){
+ const L=document.getElementById('list');L.innerHTML='';const q=cur[pos],instant=document.getElementById('im').checked;
+ const d=document.createElement('div');d.className='card';
+ d.innerHTML='<div class="q"><span class="num">Câu '+(pos+1)+' / '+cur.length+'</span> <span class="hint">(đề gốc #'+q.n+')</span><br>'+q.q+'</div>';
+ q.idx.forEach((oi,p)=>{const l=document.createElement('label');l.className='opt';l.dataset.o=oi;
+  l.innerHTML='<input type="radio" name="q"'+(q.pick===oi?' checked':'')+'> ('+(p+1)+') '+q.o[oi];
+  l.querySelector('input').onchange=()=>{if(instant&&q.locked)return;q.pick=oi;if(instant){q.locked=true;mark(q)}upd()};
+  d.appendChild(l);});
+ L.appendChild(d);if(instant&&q.locked)mark(q);
+ const last=pos===cur.length-1;document.getElementById('bp').style.visibility=pos?'visible':'hidden';
+ document.getElementById('bn').textContent=last?'Nộp bài ✔':'Câu tiếp →';upd();}
+function mark(q){document.querySelectorAll('.opt').forEach(l=>{const oi=+l.dataset.o;
+ l.classList.remove('ok','bad');if(oi===q.ans)l.classList.add('ok');else if(oi===q.pick)l.classList.add('bad');
+ if(q.locked)l.querySelector('input').disabled=true;});}
+function upd(){const n=cur.filter(q=>q.pick>=0).length;document.getElementById('bar').textContent='Đã trả lời '+n+' / '+cur.length+' câu';
+ document.getElementById('pf').style.width=((pos+1)/cur.length*100)+'%';}
+function go(d){
+ if(d>0&&pos===cur.length-1){submit();return}
+ pos=Math.max(0,Math.min(cur.length-1,pos+d));render();window.scrollTo(0,0);}
+function submit(){
+ const un=cur.filter(q=>q.pick<0).length;if(un&&!confirm('Còn '+un+' câu chưa trả lời. Vẫn nộp bài?'))return;
+ let s=0;cur.forEach(q=>{if(q.pick===q.ans)s++});
+ const ps=(q,oi)=>oi<0?'(bỏ trống)':'('+(q.idx.indexOf(oi)+1)+') '+q.o[oi];
+ const wrong=cur.map((q,k)=>[q,k]).filter(([q])=>q.pick!==q.ans);
+ document.getElementById('list').innerHTML='';document.getElementById('nav').style.display='none';
+ document.getElementById('result').innerHTML='<div class="card"><div class="res">Kết quả: '+s+' / '+cur.length+' ('+Math.round(s/cur.length*100)+'%)</div>'+
+  '<button onclick="start()">Làm lại (cùng cài đặt)</button> </div>'+
+  (wrong.length?'<div class="card"><b>Các câu sai / bỏ trống:</b>'+wrong.map(([q,k])=>'<div style="margin-top:12px"><span class="num">Câu '+(k+1)+'</span> <span class="hint">(đề gốc #'+q.n+')</span><div class="q">'+q.q+'</div><div class="opt bad">Bạn chọn: '+ps(q,q.pick)+'</div><div class="opt ok">Đáp án đúng: '+ps(q,q.ans)+'</div></div>').join('')+'</div>':'<div class="card">🎉 Đúng hết!</div>');
+ window.scrollTo(0,0);}
+function back(){document.getElementById('quiz').style.display='none';document.getElementById('setup').style.display='block';}
+function restartPractice(){if(confirm('Bạn muốn làm lại từ đầu?'))start();}
+function back(){start();}
+start();
+</script></body></html>
