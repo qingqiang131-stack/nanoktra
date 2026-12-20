@@ -32,21 +32,21 @@ button{min-height:44px;font-size:16px;touch-action:manipulation}
 .bar{z-index:2}
 @media(max-width:480px){.row{flex-direction:column;align-items:flex-start}#nav button{flex:1 1 auto}.w{padding:8px}}
 </style></head><body><div class="w">
-<div id="setup" class="card" style="display:none">
+<div id="setup" class="card">
 <h1>📝 Mô phỏng kiểm tra - Kỹ thuật nano</h1><div class="hint">Ngân hàng: <span id="tot"></span> câu</div>
 <label>Chọn câu muốn luyện (vd: 1-10, hoặc 1-10,15,20-25)</label>
-<input type="text" id="range" value="1-60">
+<input type="text" id="range" value="1-10">
 <label>Số câu muốn làm (để trống = tất cả câu đã chọn)</label>
 <input type="number" id="cnt" min="1" placeholder="Tất cả">
 <div class="row">
-<label><input type="checkbox" id="rq"> Đảo thứ tự câu hỏi</label>
+<label><input type="checkbox" id="rq" checked> Đảo thứ tự câu hỏi</label>
 <label><input type="checkbox" id="ro"> Đảo thứ tự đáp án</label>
 <label><input type="checkbox" id="im"> Hiện đúng/sai ngay khi chọn</label></div>
 <button onclick="start()">Bắt đầu làm bài</button> <span id="err" style="color:#c00;margin-left:10px"></span>
 </div>
 <div id="quiz" style="display:none"><div class="bar" id="bar"></div><div id="prog" style="height:6px;background:#d5dce4;border-radius:3px;margin-bottom:10px"><div id="pf" style="height:6px;background:#1f4e78;border-radius:3px;width:0"></div></div>
 <div id="list"></div>
-<div class="card" id="nav"><button class="s" id="bp" onclick="go(-1)">← Câu trước</button> <button id="bn" onclick="go(1)">Câu tiếp →</button> <button class="s" onclick="restartPractice()">Làm lại</button></div>
+<div class="card" id="nav"><button class="s" id="bp" onclick="go(-1)">← Câu trước</button> <button id="bn" onclick="go(1)">Câu tiếp →</button> <button class="s" onclick="back()">Về cài đặt</button></div>
 <div id="result"></div></div>
 </div>
 <script>
@@ -94,11 +94,10 @@ function submit(){
  const wrong=cur.map((q,k)=>[q,k]).filter(([q])=>q.pick!==q.ans);
  document.getElementById('list').innerHTML='';document.getElementById('nav').style.display='none';
  document.getElementById('result').innerHTML='<div class="card"><div class="res">Kết quả: '+s+' / '+cur.length+' ('+Math.round(s/cur.length*100)+'%)</div>'+
-  '<button onclick="start()">Làm lại (cùng cài đặt)</button> </div>'+
+  '<button onclick="start()">Làm lại (cùng cài đặt)</button> <button class="s" onclick="back()">Về cài đặt</button></div>'+
   (wrong.length?'<div class="card"><b>Các câu sai / bỏ trống:</b>'+wrong.map(([q,k])=>'<div style="margin-top:12px"><span class="num">Câu '+(k+1)+'</span> <span class="hint">(đề gốc #'+q.n+')</span><div class="q">'+q.q+'</div><div class="opt bad">Bạn chọn: '+ps(q,q.pick)+'</div><div class="opt ok">Đáp án đúng: '+ps(q,q.ans)+'</div></div>').join('')+'</div>':'<div class="card">🎉 Đúng hết!</div>');
  window.scrollTo(0,0);}
 function back(){document.getElementById('quiz').style.display='none';document.getElementById('setup').style.display='block';}
 function restartPractice(){if(confirm('Bạn muốn làm lại từ đầu?'))start();}
-function back(){start();}
-start();
+
 </script></body></html>
